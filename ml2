@@ -1,0 +1,56 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import fetch_california_housing
+
+# The first fetch may require an Internet connection.
+data = fetch_california_housing(as_frame=True)
+
+df = data.frame.copy()
+
+print("Shape:", df.shape)
+print(df.head())
+
+corr = df.corr(method="pearson")
+
+print(corr.round(3))
+
+plt.figure(figsize=(10, 8))
+
+sns.heatmap(
+    corr,
+    annot=True,
+    fmt=".2f",
+    cmap="coolwarm",
+    vmin=-1,
+    vmax=1,
+    center=0,
+    square=True
+)
+
+plt.title("California Housing correlation matrix")
+plt.tight_layout()
+plt.show()
+
+cols = ["MedInc", "HouseAge", "AveRooms", "MedHouseVal"]
+
+sample = df[cols].sample(
+    n=min(1000, len(df)),
+    random_state=42
+)
+
+sns.pairplot(
+    sample,
+    diag_kind="hist",
+    plot_kws={"alpha": 0.35, "s": 12}
+)
+
+plt.show()
+
+print("Correlation with the target:")
+
+print(
+    corr["MedHouseVal"]
+    .drop("MedHouseVal")
+    .sort_values(ascending=False)
+)
