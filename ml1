@@ -1,0 +1,54 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Keep housing.csv in the notebook folder.
+df = pd.read_csv("housing.csv")
+
+print("Shape:", df.shape)
+print("Missing values:\n", df.isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+
+num = df.select_dtypes(include=[np.number]).copy()
+
+if num.empty or num.isna().all().any():
+    raise ValueError("Check missing or nonnumeric columns.")
+
+num = num.fillna(num.median())
+
+print(num.describe().T)
+
+summary = []
+
+for col in num.columns:
+    s = num[col]
+
+    q1, q3 = s.quantile([0.25, 0.75])
+    iqr = q3 - q1
+
+    lower = q1 - 1.5 * iqr
+    upper = q3 + 1.5 * iqr
+
+    flagged = (s < lower) | (s > upper)
+
+    summary.append([col, lower, upper, flagged.sum()])
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+
+    axes[0].hist(s, bins=30, edgecolor="black")
+    axes[0].set(xlabel=col, ylabel="Frequency")
+
+    sns.boxplot(x=s, ax=axes[1], color="lightblue")
+    axes[1].set_xlabel(col)
+
+    fig.suptitle(col)
+    plt.tight_layout()
+    plt.show()
+
+report = pd.DataFrame(
+    summary,
+    columns=["Feature", "Lower fence", "Upper fence", "Outliers"]
+)
+
+print(report.to_string(index=False))
