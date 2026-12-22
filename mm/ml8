@@ -1,0 +1,100 @@
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+from sklearn import tree
+import matplotlib.pyplot as plt
+
+
+data = load_breast_cancer()
+
+X = data.data
+y = data.target
+
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+
+clf = DecisionTreeClassifier(random_state=42)
+clf.fit(X_train, y_train)
+
+y_pred = clf.predict(X_test)
+
+
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+
+
+new_sample = X_test[0].reshape(1, -1)
+
+new_pred = clf.predict(new_sample)
+
+print("Prediction:",
+      "Benign" if new_pred[0] == 1 else "Malignant")
+
+plt.figure(figsize=(12, 8))
+
+tree.plot_tree(
+    clf,
+    filled=True,
+    feature_names=data.feature_names,
+    class_names=data.target_names,
+    rounded=True
+)
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+from sklearn import tree
+import matplotlib.pyplot as plt
+
+# Step 1: Load the dataset
+data = load_breast_cancer()
+
+X = data.data
+y = data.target
+
+# Step 2: Split the dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Step 3: Train the Decision Tree model
+clf = DecisionTreeClassifier(random_state=42)
+clf.fit(X_train, y_train)
+
+# Step 4: Make predictions
+y_pred = clf.predict(X_test)
+
+# Calculate accuracy
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+
+# Step 5: Classify a new sample
+new_sample = X_test[0].reshape(1, -1)
+
+new_pred = clf.predict(new_sample)
+
+print("Prediction:",
+      "Benign" if new_pred[0] == 1 else "Malignant")
+
+
+plt.figure(figsize=(12, 8))
+
+tree.plot_tree(
+    clf,
+    filled=True,
+    feature_names=data.feature_names,
+    class_names=data.target_names,
+    rounded=True
+)
+
+plt.title("Decision Tree for Breast Cancer Classification")
+plt.show()
+
